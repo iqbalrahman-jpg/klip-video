@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
+    <title>Klip — AI podcast clipper</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="noise"></div>
+    <header class="topbar">
+      <button class="brand" id="homeButton" aria-label="Go home">
+        <span class="brand-mark">K</span>
+        <span>Klip</span>
+      </button>
+      <div class="topbar-meta">
+        <div class="budget-pill" title="Monthly AI budget">
+          <span class="dot" id="budgetDot"></span>
+          <span id="budgetText">Loading budget…</span>
+        </div>
+        <button class="icon-button" id="refreshButton" title="Refresh">↻</button>
+      </div>
+    </header>
+
+    <main>
+      <section id="homeView" class="view">
+        <div class="hero">
+          <p class="eyebrow">LOCAL-FIRST AI EDITOR</p>
+          <h1>Find the moment<br /><span>people replay.</span></h1>
+          <p class="hero-copy">
+            Drop in a podcast. Klip transcribes it, ranks the strongest moments, and turns your
+            choices into vertical, captioned clips.
+          </p>
+        </div>
+
+        <div id="setupWarning" class="setup-warning hidden"></div>
+
+        <section class="create-card">
+          <div class="tabs" role="tablist">
+            <button class="tab active" data-tab="upload" role="tab">Upload video</button>
+            <button class="tab" data-tab="url" role="tab">Paste URL</button>
+          </div>
+
+          <form id="uploadForm" class="tab-panel active">
+            <label class="drop-zone" id="dropZone">
+              <input id="fileInput" type="file" accept="video/*,.mkv,.mov,.webm" />
+              <span class="upload-icon">↑</span>
+              <strong id="fileLabel">Choose a long video</strong>
+              <span>MP4, MOV, MKV, or WebM</span>
+            </label>
+            <div class="field-row">
+              <label class="field">
+                <span>Project title <em>optional</em></span>
+                <input id="uploadTitle" type="text" maxlength="180" placeholder="My podcast episode" />
+              </label>
+              <button class="primary-button" type="submit">Analyze video <span>→</span></button>
+            </div>
+            <div class="upload-progress hidden" id="uploadProgress">
+              <div class="progress-track"><div id="uploadBar"></div></div>
+              <span id="uploadStatus">Uploading…</span>
+            </div>
+          </form>
+
+          <form id="urlForm" class="tab-panel">
+            <label class="field full">
+              <span>Public video URL</span>
+              <input id="urlInput" type="url" required placeholder="https://youtube.com/watch?v=…" />
+            </label>
+            <div class="field-row">
+              <label class="field">
+                <span>Project title <em>optional</em></span>
+                <input id="urlTitle" type="text" maxlength="180" placeholder="My podcast episode" />
+              </label>
+              <button class="primary-button" type="submit">Fetch & analyze <span>→</span></button>
+            </div>
+            <p class="fine-print">Only process videos you have permission to download and reuse.</p>
+          </form>
+        </section>
+
+        <section class="projects-section">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">YOUR WORK</p>
+              <h2>Recent projects</h2>
+            </div>
+            <span id="storageText" class="muted"></span>
+          </div>
+          <div id="projectList" class="project-list"></div>
+          <div id="emptyProjects" class="empty-state hidden">
+            <span>◇</span>
+            <p>Your analyzed videos will appear here.</p>
+          </div>
+        </section>
+      </section>
+
+      <section id="projectView" class="view hidden">
+        <button class="back-button" id="backButton">← All projects</button>
+        <div class="project-header">
+          <div>
+            <p class="eyebrow" id="projectEyebrow">PROJECT</p>
+            <h1 id="projectTitle">Loading…</h1>
+          </div>
+          <div class="header-actions">
+            <button class="secondary-button danger-text" id="deleteButton">Delete</button>
+            <button class="secondary-button hidden" id="retryButton">Retry analysis</button>
+            <button class="secondary-button hidden" id="qualityButton">Improve transcript</button>
+            <button class="primary-button hidden" id="finalizeButton">Finalize & delete source</button>
+          </div>
+        </div>
+
+        <div id="projectError" class="error-banner hidden"></div>
+
+        <section id="processingPanel" class="processing-panel">
+          <div class="processing-orb"><span></span></div>
+          <div class="processing-copy">
+            <p class="eyebrow">AI PIPELINE</p>
+            <h2 id="processingTitle">Preparing your video</h2>
+            <p id="processingDescription">One job runs at a time to keep your Mac responsive.</p>
+            <div class="progress-track large"><div id="projectProgress"></div></div>
+            <div class="progress-meta"><span id="projectStatus"></span><span id="projectPercent"></span></div>
+          </div>
+        </section>
+
+        <section id="reviewPanel" class="review-layout hidden">
+          <aside class="video-column">
+            <div class="video-shell" id="videoShell">
+              <video id="previewBackground" class="preview-background hidden" muted playsinline preload="metadata" aria-hidden="true"></video>
+              <video id="sourceVideo" class="preview-foreground" controls preload="metadata" playsinline></video>
+              <div id="captionPlacementGuide" class="caption-placement-guide caption-bottom hidden" aria-hidden="true">Your subtitles will appear here</div>
+              <div class="video-placeholder" id="videoPlaceholder">Source deleted after finalization</div>
+            </div>
+            <div class="source-meta">
+              <span id="sourceDuration"></span>
+              <span id="projectCost"></span>
+            </div>
+            <div class="review-note">
+              <strong>Review before rendering</strong>
+              <p>Preview a candidate, adjust its timing, then render only the clips you want.</p>
+            </div>
+          </aside>
+
+          <div class="candidates-column">
+            <div class="section-heading compact">
+              <div>
+                <p class="eyebrow">AI SHORTLIST</p>
+                <h2>Best moments</h2>
+              </div>
+              <span id="candidateCount" class="count-badge"></span>
+            </div>
+            <div id="clipList" class="clip-list"></div>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <div id="toast" class="toast" role="status"></div>
+    <script src="/app.js" defer></script>
+  </body>
+</html>

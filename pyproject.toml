@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "klip-video"
+version = "0.1.0"
+description = "A low-cost, local-first AI podcast clipper"
+requires-python = ">=3.10"
+dependencies = [
+  "boto3>=1.34,<2",
+  "fastapi>=0.115,<1",
+  "openai>=2.0,<3",
+  "pydantic>=2.8,<3",
+  "python-dotenv>=1.0,<2",
+  "python-multipart>=0.0.9,<1",
+  "uvicorn[standard]>=0.30,<1",
+  "yt-dlp>=2025.1.1",
+]
+
+[project.optional-dependencies]
+dev = [
+  "httpx>=0.27,<1",
+  "pytest>=8,<9",
+  "ruff>=0.9,<1",
+]
+
+[project.scripts]
+klip-video = "app.main:run"
+
+[tool.setuptools.packages.find]
+include = ["app*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP"]
+ignore = ["E501", "UP006", "UP007", "UP035", "UP045"]

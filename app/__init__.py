@@ -1,0 +1,1 @@
+"""Klip Video local application."""
